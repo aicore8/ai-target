@@ -3,32 +3,14 @@ import {
   provideExport,
   registerExport,
 } from "@aicore8/lib/client";
-import { createLogger, isRecord } from "@aicore8/lib/shared";
+import { createLogger, isRecord, readVec3 } from "@aicore8/lib/shared";
 import { ResourceName } from "common";
 import { toNames, toOptions } from "common/options";
 import { registry, type GlobalKind } from "./registry";
 import type { Scanner } from "./scanner";
-import type { TargetZoneShape, Vec3 } from "./zones";
+import type { TargetZoneShape } from "./zones";
 
 const log = createLogger(ResourceName);
-
-/** A vector from another resource: a Lua vector3 arrives as an array, a table as an object. */
-function toVec3(value: unknown): Vec3 | null {
-  if (
-    Array.isArray(value) &&
-    value.length >= 3 &&
-    value.slice(0, 3).every((n) => typeof n === "number")
-  )
-    return { x: value[0], y: value[1], z: value[2] };
-  if (
-    isRecord(value) &&
-    typeof value.x === "number" &&
-    typeof value.y === "number" &&
-    typeof value.z === "number"
-  )
-    return { x: value.x, y: value.y, z: value.z };
-  return null;
-}
 
 const list = <T>(value: unknown, read: (v: unknown) => T | null): T[] =>
   (Array.isArray(value) ? value : [value])
@@ -48,7 +30,7 @@ function addZone(type: TargetZoneShape["type"], data: unknown): number {
   const name = typeof data.name === "string" ? data.name : undefined;
   let shape: TargetZoneShape | null = null;
   if (type === "sphere") {
-    const center = toVec3(data.coords);
+    const center = readVec3(data.coords);
     if (center)
       shape = {
         type,
@@ -56,16 +38,16 @@ function addZone(type: TargetZoneShape["type"], data: unknown): number {
         radius: typeof data.radius === "number" ? data.radius : 2,
       };
   } else if (type === "box") {
-    const center = toVec3(data.coords);
+    const center = readVec3(data.coords);
     if (center)
       shape = {
         type,
         center,
-        size: toVec3(data.size) ?? { x: 2, y: 2, z: 2 },
+        size: readVec3(data.size) ?? { x: 2, y: 2, z: 2 },
         rotation: typeof data.rotation === "number" ? data.rotation : 0,
       };
   } else {
-    const points = list(data.points, toVec3);
+    const points = list(data.points, readVec3);
     const thickness = typeof data.thickness === "number" ? data.thickness : 4;
     if (points.length >= 3) {
       const z = points.reduce((sum, p) => sum + p.z, 0) / points.length;

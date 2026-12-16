@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.7](https://github.com/aicore8/ai-target/compare/v0.2.6...v0.2.7) (2026-12-16)
+
+
+### Bug Fixes
+
+* zones from Lua scripts (tgiann-lib, ox_target style) are read through lib readVec3 ([b8e6877](https://github.com/aicore8/ai-target/commit/b8e687753b086588761e776915eb8a21dcec8bc5))
+
+
+### Performance
+
+* **ui:** ship the variable Inter and Unbounded fonts, 11 font files instead of 64 ([fb259e9](https://github.com/aicore8/ai-target/commit/fb259e9e0f48af3305e51f8be56c676ecb65b115))
+
 ## [0.2.6](https://github.com/aicore8/ai-target/compare/v0.2.5...v0.2.6) (2026-11-18)
 
 
